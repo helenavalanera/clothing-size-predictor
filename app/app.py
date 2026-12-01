@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.fit_engine import analyze_compatibility
+from src.fit_engine import CATEGORY_REGIONS, analyze_compatibility
 
 METRICS_PATH = ROOT / "reports" / "metrics.json"
 HISTORICAL_CLASS_LABELS_PT = {
@@ -178,6 +178,33 @@ def clear_advisor_result() -> None:
 def reset_garment_chart() -> None:
     clear_advisor_result()
     st.session_state.pop("garment_chart", None)
+
+
+def validate_comparison_inputs(
+    category: str,
+    available_sizes: list[str],
+    measurements_cm: dict[str, float | None],
+    garment_chart: pd.DataFrame,
+) -> None:
+    if not available_sizes:
+        raise ValueError("Selecione ao menos um tamanho disponível para comparar.")
+    if len({size.casefold() for size in available_sizes}) != len(available_sizes):
+        raise ValueError("Cada tamanho deve ter um rótulo único.")
+
+    garment_fields = {
+        "bust": "Busto da peça (cm)",
+        "waist": "Cintura da peça (cm)",
+        "hips": "Quadril da peça (cm)",
+    }
+    comparable_region_available = any(
+        measurements_cm.get(region) is not None
+        and not garment_chart[garment_fields[region]].isna().all()
+        for region in CATEGORY_REGIONS.get(category, ())
+    )
+    if CATEGORY_REGIONS.get(category) and not comparable_region_available:
+        raise ValueError(
+            "Informe pelo menos uma medida corporal e a medida correspondente da peça."
+        )
 
 
 st.set_page_config(
@@ -508,6 +535,9 @@ with form_center:
             type="primary",
             width="stretch",
         )
+        if st.button("Limpar comparação", width="stretch"):
+            clear_advisor_result()
+            st.rerun()
 
     with st.expander("Referência indicativa ModCloth / Brasil (não usada pelo motor)"):
         chart = pd.DataFrame(SIZE_EQUIVALENCIES).drop(columns="plus")
@@ -531,10 +561,12 @@ with form_center:
 if submitted:
     st.session_state.pop("advisor_result", None)
     try:
-        if not available_sizes:
-            raise ValueError("Selecione ao menos um tamanho disponível para comparar.")
-        if len({size.casefold() for size in available_sizes}) != len(available_sizes):
-            raise ValueError("Cada tamanho deve ter um rótulo único.")
+        validate_comparison_inputs(
+            category,
+            available_sizes,
+            measurements_cm,
+            garment_chart,
+        )
         validated_product_url = validate_product_url(product_url)
         garment_field_names = {
             "Busto da peça (cm)": "bust",

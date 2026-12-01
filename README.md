@@ -101,6 +101,10 @@ uv run pytest
 uv run streamlit run app/app.py
 ```
 
+No Windows, depois de instalar Python 3.12 e as dependências, a aplicação também pode
+ser iniciada com [`run_app.bat`](run_app.bat). O arquivo usa `.venv` quando existir;
+caso contrário, executa `py -3.12 -m streamlit`.
+
 Para repetir EDA, comparar modelos e revisar erros, abra e execute
 [`notebooks/experiments.ipynb`](notebooks/experiments.ipynb) na ordem.
 `src.predict.predict({...})` carrega o pipeline treinado e devolve a classe em

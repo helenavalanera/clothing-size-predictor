@@ -87,3 +87,52 @@ def test_flat_garment_measurements_are_not_compared_as_circumferences() -> None:
         if "Peça − corpo (cm)" in dataframe.value.columns
         for row in dataframe.value.to_dict(orient="records")
     )
+
+
+def test_app_reports_missing_category_measurements_before_comparing() -> None:
+    app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
+    sizes_input = next(
+        widget for widget in app.text_input if widget.label == "Tamanhos disponíveis"
+    )
+    sizes_input.set_value("M")
+    app.run()
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert any(
+        "Informe pelo menos uma medida corporal" in element.value
+        for element in app.error
+    )
+
+
+def test_app_allows_partial_comparison_for_bottom_category() -> None:
+    app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
+    sizes_input = next(
+        widget for widget in app.text_input if widget.label == "Tamanhos disponíveis"
+    )
+    sizes_input.set_value("M")
+    app.run()
+    app.selectbox[0].set_value("bottom").run()
+    app.number_input[3].set_value(82)
+    app.run()
+    app.session_state["garment_chart"] = {
+        "edited_rows": {0: {"Cintura da peça (cm)": 90}},
+        "added_rows": [],
+        "deleted_rows": [],
+    }
+    app.run()
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert any(
+        "Comparação matemática disponível" in element.value for element in app.info
+    )
+    comparison = next(
+        dataframe.value
+        for dataframe in app.dataframe
+        if "Peça − corpo (cm)" in dataframe.value.columns
+    )
+    assert comparison.loc[comparison["Região"] == "Cintura", "Peça − corpo (cm)"].iloc[0] == 8
+    assert comparison.loc[comparison["Região"] == "Quadril", "Estado"].iloc[0] == (
+        "Faltam as duas medidas"
+    )
