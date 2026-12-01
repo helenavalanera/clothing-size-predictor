@@ -1,0 +1,1 @@
+"""Clothing size prediction package."""

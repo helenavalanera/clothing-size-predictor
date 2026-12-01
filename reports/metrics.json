@@ -1,0 +1,173 @@
+{
+  "dataset": "UCSD ModCloth clothing fit feedback",
+  "rows": 82790,
+  "users": 47958,
+  "categories": [
+    "bottoms",
+    "dresses",
+    "new",
+    "outerwear",
+    "sale",
+    "tops",
+    "wedding"
+  ],
+  "classes": [
+    "small",
+    "fit",
+    "large"
+  ],
+  "split": {
+    "method": "GroupShuffleSplit by user_id",
+    "train_rows": 66114,
+    "test_rows": 16676,
+    "train_users": 38366,
+    "test_users": 9592,
+    "test_user_overlap_count": 0,
+    "random_state": 42
+  },
+  "cross_validation": {
+    "method": "StratifiedGroupKFold",
+    "folds": 3,
+    "selection_split_users_disjoint": true
+  },
+  "model_comparison": {
+    "LogisticRegression": {
+      "f1_macro": 0.35021034760361786,
+      "brier_score": 0.6556564659292623,
+      "per_class": {
+        "small": {
+          "precision": 0.1954064238291764,
+          "recall": 0.41564885496183207,
+          "f1_score": 0.26583668985719516,
+          "support": 2620
+        },
+        "fit": {
+          "precision": 0.7453005927180356,
+          "recall": 0.3853765323992995,
+          "f1_score": 0.5080519480519481,
+          "support": 11420
+        },
+        "large": {
+          "precision": 0.2085417468257022,
+          "recall": 0.41122913505311076,
+          "f1_score": 0.2767424049017105,
+          "support": 2636
+        }
+      },
+      "confusion_matrix": [
+        [
+          1089,
+          752,
+          779
+        ],
+        [
+          3684,
+          4401,
+          3335
+        ],
+        [
+          800,
+          752,
+          1084
+        ]
+      ]
+    },
+    "RandomForestClassifier": {
+      "f1_macro": 0.3583966239258527,
+      "brier_score": 0.6488080867692738,
+      "per_class": {
+        "small": {
+          "precision": 0.20074568288854003,
+          "recall": 0.39045801526717555,
+          "f1_score": 0.2651632970451011,
+          "support": 2620
+        },
+        "fit": {
+          "precision": 0.7276654837216479,
+          "recall": 0.41295971978984236,
+          "f1_score": 0.5268979386626446,
+          "support": 11420
+        },
+        "large": {
+          "precision": 0.21474798980192195,
+          "recall": 0.415402124430956,
+          "f1_score": 0.28312863606981253,
+          "support": 2636
+        }
+      },
+      "confusion_matrix": [
+        [
+          1023,
+          920,
+          677
+        ],
+        [
+          3377,
+          4716,
+          3327
+        ],
+        [
+          696,
+          845,
+          1095
+        ]
+      ]
+    }
+  },
+  "selection": {
+    "model": "RandomForestClassifier",
+    "cross_validation_f1_macro": 0.36698163051878935,
+    "random_forest_best_params": {
+      "classifier__max_depth": 20,
+      "classifier__min_samples_leaf": 2,
+      "classifier__n_estimators": 100
+    },
+    "calibration_method": "sigmoid",
+    "calibration_applied": false,
+    "base_validation_brier": 0.6460015068630418,
+    "calibrated_validation_brier": 0.4751581136201157,
+    "base_validation_f1_macro": 0.3689342976378056,
+    "calibrated_validation_f1_macro": 0.2708589655958077
+  },
+  "best_model_test_metrics": {
+    "f1_macro": 0.3583966239258527,
+    "brier_score": 0.6488080867692739,
+    "per_class": {
+      "small": {
+        "precision": 0.20074568288854003,
+        "recall": 0.39045801526717555,
+        "f1_score": 0.2651632970451011,
+        "support": 2620
+      },
+      "fit": {
+        "precision": 0.7276654837216479,
+        "recall": 0.41295971978984236,
+        "f1_score": 0.5268979386626446,
+        "support": 11420
+      },
+      "large": {
+        "precision": 0.21474798980192195,
+        "recall": 0.415402124430956,
+        "f1_score": 0.28312863606981253,
+        "support": 2636
+      }
+    },
+    "confusion_matrix": [
+      [
+        1023,
+        920,
+        677
+      ],
+      [
+        3377,
+        4716,
+        3327
+      ],
+      [
+        696,
+        845,
+        1095
+      ]
+    ]
+  }
+}
